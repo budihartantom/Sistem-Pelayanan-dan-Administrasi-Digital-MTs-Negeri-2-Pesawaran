@@ -1,5 +1,14 @@
 <!doctype html>
 <html lang="id">
+<!--
+  CATATAN REVISI — Sistem Pelayanan dan Administrasi Digital MTs Negeri 2 Pesawaran (prototipe)
+  v1.3 (20 Des 2026): nama MTs Negeri 2 Pesawaran; unggah PDF surat masuk/keluar; surat otomatis masuk Arsip;
+       kode surat (mis. IJ/SM/2026/012) + klasifikasi Ijazah & Alumni; Arsip terpadu dikelompokkan per kode dan
+       bisa dicari dengan kode/nama kode; submenu klasifikasi dihapus; QR Buku Tamu langsung ke formulir tamu;
+       lembar disposisi format baku + cetak + cetak blanko.
+  v1.2: prototipe antarmuka Bootstrap + Tailwind. v1.1: layanan publik/GTK, OCR + Naive Bayes. v1.0: rancangan awal.
+  Rincian lengkap: menu "Catatan Revisi" di dalam aplikasi (#/revisi).
+-->
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -544,7 +553,8 @@ const MENU=[
   {t:'Master Data',i:'database',k:'master',r:['admin']},
   {t:'Laporan',i:'bar-chart-line',k:'laporan',r:ST},
   {t:'Pengaturan',i:'gear',k:'pengaturan',r:['admin']},
-  {t:'Log Aktivitas',i:'clock-history',k:'log',r:['admin']}];
+  {t:'Log Aktivitas',i:'clock-history',k:'log',r:['admin']},
+  {t:'Catatan Revisi',i:'journal-check',k:'revisi',r:AL}];
 
 function shell(inner,key,parts){
   const c=cnt(), nt=notifs(); let nav='',pg=null;
@@ -1307,7 +1317,33 @@ ACT.doreset=()=>{S=seed();NB=null;save();closeModal();toast('Data contoh dipulih
 V.log=()=>head('Log Aktivitas','Jejak siapa melakukan apa (200 catatan terakhir).')+card(table(['Waktu','Pengguna','Aktivitas'],S.log.map(l=>`<tr><td class="text-sm text-nowrap">${new Date(l.at).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'})}<div class="text-xs text-slate-400">${ago(l.at)}</div></td><td class="text-sm">${esc(l.by)}</td><td class="text-sm">${esc(l.msg)}</td></tr>`)),'overflow-hidden');
 
 /* ---------- penggerak: router & event ---------- */
-const ROUTES={dashboard:[V.dashboard,AL],tamu:[V.tamu,ST],diterima:[V.diterima,AT],permohonan:[V.permohonan,ST],qr:[V.qr,AT],ajukan:[V.ajukan,AL],pengajuan:[V.pengajuan,AL],pengingat:[V.pengingat,ST],masuk:[V.masuk,ST],keluar:[V.keluar,ST],disposisi:[V.disposisi,AL],arsip:[V.arsip,ST],alumni:[V.alumni,ST],gtk:[V.gtk,AL],siswa:[V.siswa,ST],master:[V.master,['admin']],laporan:[V.laporan,ST],pengaturan:[V.pengaturan,['admin']],log:[V.log,['admin']]};
+/* ---------- catatan revisi ---------- */
+const REVISI=[
+ {v:'1.3',tgl:'2026-12-20',judul:'Revisi layanan tamu, persuratan, dan arsip',now:1,item:[
+  ['Identitas','Nama madrasah di seluruh sistem: MTs Negeri 2 Pesawaran (judul halaman, kop, poster QR, format nomor surat MTsN2-Psw).'],
+  ['Surat masuk & keluar','Ada unggah file surat dalam format PDF (wajib, hanya PDF, batas ukuran sesuai pengaturan). PDF bisa dilihat dan diunduh dari daftar maupun detail surat.'],
+  ['Arsip otomatis','Surat masuk/keluar yang disimpan otomatis masuk ke menu Arsip tanpa input ulang. Surat tanpa PDF (mis. hasil layanan GTK) bisa ditempeli PDF kemudian.'],
+  ['Kode surat','Tiap surat punya kode otomatis KLASIFIKASI/SM atau SK/TAHUN/URUT, contoh IJ/SM/2026/012. Kode tampil sebagai pratinjau di formulir, di daftar, dan di lembar disposisi.'],
+  ['Klasifikasi baru','Ditambah klasifikasi Ijazah & Alumni (kode IJ) beserta contoh surat dan data latih Naive Bayes.'],
+  ['Arsip terpadu','Menu Arsip menyatukan surat masuk, surat keluar, dan dokumen madrasah. Surat dikelompokkan per kode, ada tombol kode untuk menyaring, dan pencarian bisa memakai kode (IJ) atau nama kode (ijazah). Surat rahasia tidak muncul bagi yang tidak berhak.'],
+  ['Menu lebih ringkas','Submenu klasifikasi di Surat Masuk dan Surat Keluar dihapus; klasifikasi dipakai sebagai kode dan filter. Pencarian Arsip diganti menjadi menu Arsip.'],
+  ['QR Code','QR Buku Tamu (utama) langsung membuka formulir isi tamu tanpa melewati menu awal. QR Layanan Publik terpisah untuk antar surat, permohonan, dan cek status. Alamat dasar situs bisa diatur untuk domain asli.'],
+  ['Disposisi','Lembar disposisi format baku: kop, surat dari, nomor surat/agenda/kode, sifat, perihal, isi disposisi (kotak centang), diteruskan kepada, batas waktu, catatan, paraf, tanda tangan Kepala. Ada tombol cetak di daftar surat masuk, detail surat, dan menu Disposisi, cetak blanko, serta daftar surat yang belum didisposisi.'],
+  ['Dokumen pendukung','Prompt Kilocode, Manual Book (nama madrasah), dan pptx (slide 1) disesuaikan dengan nama madrasah.']]},
+ {v:'1.2',tgl:'2026-12-20',judul:'Prototipe antarmuka Bootstrap + Tailwind',item:[
+  ['Antarmuka','Prototipe satu berkas (index.html) berisi dashboard, buku tamu, surat diterima, permohonan, QR, layanan GTK, persuratan, data GTK dan siswa, alumni, master data, laporan, pengaturan, dan log aktivitas.'],
+  ['Peran','Super Admin, Staf TU, Kepala Madrasah, Guru/Pegawai, dan halaman publik tanpa login; peran bisa diganti dari menu profil.'],
+  ['Klasifikasi otomatis','Naive Bayes berjalan di browser dan belajar dari koreksi petugas. OCR masih simulasi (teks diketik/tempel).']]},
+ {v:'1.1',tgl:'2026-12-14',judul:'Pelayanan publik dan GTK, OCR dan Naive Bayes',item:[
+  ['Layanan','Pelayanan dibagi menjadi layanan publik (tamu, antar surat, permohonan, cek status) dan layanan GTK (kenaikan pangkat, KGB, surat tugas, cuti, mutasi, dan lainnya).'],
+  ['AI','Ditambahkan OCR (Tesseract) dan klasifikasi surat Naive Bayes lewat layanan Python.'],
+  ['Arsip','Arsip digital lengkap, termasuk pencarian ijazah alumni.']]},
+ {v:'1.0',tgl:'2026-12-14',judul:'Rancangan awal',item:[
+  ['Prompt','Prompt Kilocode (Laravel, Tailwind, MySQL) dan Manual Book pertama.']]}];
+const REVISI_CATATAN=['Prototipe ini data contoh yang tersimpan di browser; belum terhubung ke Laravel, MySQL, atau layanan Python.','Format lembar disposisi memakai format umum; sesuaikan dengan buku pedoman/manual madrasah bila ada isian khusus.','Aturan masa kenaikan pangkat (4 tahun), KGB (2 tahun), dan pensiun (58 tahun) hanya contoh; atur sesuai peraturan resmi.','QR baru dapat dipindai setelah sistem di-hosting dengan alamat domain asli.','Manual Book PDF belum memuat fitur revisi 1.3 (unggah PDF, kode surat, arsip, cetak disposisi).'];
+V.revisi=()=>head('Catatan Revisi','Riwayat perubahan sistem MTs Negeri 2 Pesawaran.')+
+ `<div class="space-y-5">${REVISI.map(r=>card(`<div class="p-5"><div class="flex flex-wrap items-center gap-2 mb-3"><span class="badge ${r.now?'text-bg-success':'text-bg-secondary'}">v${r.v}</span><h2 class="text-base font-extrabold text-brand-900 m-0">${esc(r.judul)}</h2>${r.now?'<span class="badge text-bg-warning">terbaru</span>':''}<span class="text-sm text-slate-500 ms-auto">${fmt(r.tgl)}</span></div><ul class="m-0 ps-0 list-none space-y-2">${r.item.map(([k,t])=>`<li class="flex gap-3 text-sm"><span class="shrink-0 w-36 font-bold text-brand-800">${esc(k)}</span><span class="text-slate-600">${esc(t)}</span></li>`).join('')}</ul></div>`)).join('')}${card(`<div class="p-5"><h2 class="text-base font-extrabold text-brand-900 mb-2"><i class="bi bi-info-circle"></i> Catatan dan batasan</h2><ul class="m-0 ps-4 text-sm text-slate-600 space-y-1">${REVISI_CATATAN.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`)}</div>`;
+const ROUTES={dashboard:[V.dashboard,AL],tamu:[V.tamu,ST],diterima:[V.diterima,AT],permohonan:[V.permohonan,ST],qr:[V.qr,AT],ajukan:[V.ajukan,AL],pengajuan:[V.pengajuan,AL],pengingat:[V.pengingat,ST],masuk:[V.masuk,ST],keluar:[V.keluar,ST],disposisi:[V.disposisi,AL],arsip:[V.arsip,ST],alumni:[V.alumni,ST],gtk:[V.gtk,AL],siswa:[V.siswa,ST],master:[V.master,['admin']],laporan:[V.laporan,ST],pengaturan:[V.pengaturan,['admin']],log:[V.log,['admin']],revisi:[V.revisi,AL]};
 function render(){
   const h=location.hash.slice(1)||(ROLE?'/dashboard':'/login'), [path,qs]=h.split('?'), parts=path.split('/').filter(Boolean).map(decodeURIComponent), key=parts[0]||'login', params=Object.fromEntries(new URLSearchParams(qs||'')), app=$('#app');
   document.title=(key==='publik'?'Layanan Madrasah':'Madrasah Terhubung')+' — '+S.madrasah.nama;
